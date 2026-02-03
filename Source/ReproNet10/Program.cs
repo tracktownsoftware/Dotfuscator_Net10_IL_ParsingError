@@ -8,20 +8,11 @@ namespace ReproNet10;
 ///     <byreflike 'T1', byreflike 'T2', ...>
 /// Some ILASM toolchains fail parsing that text and report:
 ///     Encountered 'T1' ... expecting '>' '.' ','
-///
-/// This matches the pattern seen in SpreadsheetGear.PythonNet.dll.il:
-///     .class ... '<>F{00000200}`5'<byreflike 'T1', ... byreflike 'TResult'>
 /// </summary>
 public static class Program
 {
     public static int Main()
     {
-        // Anonymous type to produce a similar "AnonymousType" declaration in IL,
-        // like your IL snippet shows. Not required for the failure, but harmless.
-        var anon = new { Value = (object)123, Count = 2 };
-        _ = anon.Value;
-        _ = anon.Count;
-
         // Force the delegate type to be emitted and referenced.
         var t = typeof(FiveParamByRefLike<,,,,>);
         Console.WriteLine(t.FullName);
