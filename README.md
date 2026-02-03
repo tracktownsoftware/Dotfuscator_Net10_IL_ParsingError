@@ -1,56 +1,29 @@
-\
-Dotfuscator / ILASM parse repro for "byreflike 'T1'" in net10 IL
-===============================================================
+# Dotfuscator parse error for "byreflike 'T1'" in net10 IL
 
-What this repro shows
----------------------
-A minimal net10.0 assembly that (when disassembled with ILDASM) contains a delegate type whose
-generic parameter list includes:
+## Overview
 
-    <byreflike 'T1', byreflike 'T2', byreflike 'T3', byreflike 'T4', byreflike 'TResult'>
+This repository contains a minimal net10.0 assembly that triggers a Dotfuscator parsing failure.
 
-In the failing SpreadsheetGear.PythonNet.dll.il, the problematic line is:
+When the assembly is disassembled using ILDASM, the generated IL includes a delegate type whose generic parameter list contains `byreflike` annotations, for example:
 
-    .class ... '<>F{00000200}`5'<byreflike 'T1',byreflike 'T2',byreflike 'T3',byreflike 'T4',byreflike 'TResult'>
+```
+<byreflike 'T1', byreflike 'T2', byreflike 'T3', byreflike 'T4', byreflike 'TResult'>
+```
 
-Some ILASM toolchains fail to parse IL text that contains the token "byreflike" in that position
-and emit an error like:
+When Dotfuscator processes this IL (via its IL round-tripping step), it fails with a parsing error similar to:
 
-    Encountered 'T1' at line X, column Y.
-    Was expecting one of: ">" "." ","
+```
+Encountered 'T1' ... Was expecting one of: ">" "." ","
+```
 
-Build
------
-    dotnet build -c Release
+The same toolchain successfully obfuscates equivalent assemblies targeting net8.0.
 
-Assembly:
-    ReproNet10\bin\Release\net10.0\ReproNet10.dll
+## Reproducing the issue
 
-Reproduce with ILDASM + ILASM
------------------------------
-Use the SAME ildasm.exe / ilasm.exe that Dotfuscator uses (best), or your SDK tools.
+Step-by-step instructions for reproducing the issue using a prebuilt assembly are provided here:
 
-1) Disassemble:
+```
+ReproduceBugWithPrebuiltAssembly/InstructionsToReproduceBug.txt
+```
 
-    ildasm.exe /out=ReproNet10.il /raweh /quoteallnames /utf8 ReproNet10\bin\Release\net10.0\ReproNet10.dll
-
-2) Confirm the IL contains the token (search in ReproNet10.il):
-
-    byreflike 'T1'
-
-3) Assemble:
-
-    ilasm.exe /dll ReproNet10.il
-
-If your toolchain has the issue, ILASM will fail at the line containing "byreflike 'T1'".
-
-Notes about net8 vs net10
--------------------------
-The C# 'allows ref struct' constraint is a newer language/runtime feature. In net8 you generally
-cannot express this constraint, so you do not get the same metadata flags and ILDASM output.
-That is why a 'same source, no #if' net8/net10 repro is not reliably possible for this specific IL text.
-
-What Dotfuscator can fix
-------------------------
-If Dotfuscator depends on round-tripping IL text, it should ensure its IL parser/ILASM toolchain
-can accept the ILDASM syntax it produces for net10 assemblies, or avoid IL text round-tripping.
+These steps use the same ILDASM and ILASM tooling that Dotfuscator invokes internally.
