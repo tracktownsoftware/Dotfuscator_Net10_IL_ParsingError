@@ -2,6 +2,8 @@
 
 ## Overview
 
+### Update: This is fixed in Dotfuscator v7.6
+
 This repository contains a minimal net10.0 assembly that triggers a Dotfuscator parsing failure.
 
 When the assembly is disassembled using ILDASM, the generated IL includes a delegate type whose generic parameter list contains `byreflike` annotations, for example:
